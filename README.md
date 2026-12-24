@@ -1,18 +1,35 @@
 # Lean proofs for planar homogeneous stability
 
-Start with [MainResults](PlanarHgas/MainResults.lean). In the namespace
-`PlanarHgas.Main`, `variable_degree` gives the four-way equivalence in
-the order used in the paper. `centres`, `fixed_odd`, `fixed_even`,
-`fixed_time`, `weighted` and `weighted_complete` give the other main conclusions.
+This repository contains the Lean 4 formalization for Jun Liu’s paper
+*The complexity of deciding stability of planar homogeneous polynomial vector fields*
+(December 2026). The paper cites [proof revision 93d683e](https://github.com/j49liu/planar_hgas_lean/tree/93d683e220a660d0a7107273c6101e703d1bad33).
 
-This project checks the criteria for global asymptotic stability (GAS),
-Lyapunov stability and centres of planar homogeneous polynomial fields.
-It also proves the quasi-homogeneous GAS criterion, the exact relationships
-between rotation integrals and sums of real algebraic numbers, and the
-correctness and polynomial output length of the binary transformation
-from a homogeneous field to a PosSLP program. It decides equality of
-algebraic sums and centre recognition on binary inputs.
-It proves fixed-degree completeness with logarithmic-time direct connections.
+[Main results](PlanarHgas/MainResults.lean) · [Theorem map](#theorem-map) · [Build instructions](#reproduce-the-checks) · [Scope of verification](#scope-of-verification)
+
+For planar homogeneous polynomial systems with rational coefficients,
+how hard is it to decide whether the origin is stable? When the degree
+varies and all coefficients are listed in binary, the following four
+questions are equivalent under polynomial-time many-one reductions.
+
+1. Is the origin globally asymptotically stable (HGAS₂)?
+2. Is the origin Lyapunov stable (HLS₂)?
+3. Is a convergent integral of a rational function over the real line positive (INTSIGN)?
+4. Is a given rational linear combination of real algebraic numbers negative (ALGSUM)?
+
+The theorem `PlanarHgas.Main.variable_degree` in
+[MainResults.lean](PlanarHgas/MainResults.lean) proves the equivalence.
+The same namespace contains `centres`, `fixed_odd`, `fixed_even`,
+`fixed_time`, `weighted` and `weighted_complete`. The existence of a polynomial-time
+algorithm for the four questions remains open.
+
+## What the formalization covers
+
+The proofs cover global asymptotic stability (GAS), Lyapunov stability
+and centres, as well as the GAS criterion for quasi-homogeneous fields.
+They also give algorithms for testing whether an algebraic sum vanishes
+and for recognizing centres. At fixed degree, the circuit proofs use
+logarithmic-time direct connections.
+
 For variable degree, [BitClassification](PlanarHgas/BitClassification.lean)
 proves polynomial-cost equivalence of HGAS₂, HLS₂, INTSIGN, ALGSUM and
 weighted homogeneous GAS. [StackClassification](PlanarHgas/StackClassification.lean)
@@ -20,7 +37,10 @@ proves the equivalences for finite-control machines on binary stacks.
 The machines also decide centre recognition and compute the reductions
 to PosSLP in polynomial time. [DClassification](PlanarHgas/DClassification.lean)
 proves the three-level counting bound and the inclusion in polynomial
-space. The last section describes the scope of these claims.
+space. The PosSLP reduction asks whether a straight-line program over
+the integers produces a positive result. The formalization proves
+correctness and bounds the program length by a polynomial in the input
+length.
 
 ## Reproduce the checks
 
@@ -40,7 +60,7 @@ LEAN_NUM_THREADS=6 lake env leanchecker -v PlanarHgas
 
 Skip the first command if the Mathlib cache is already present. The default
 target [PlanarHgas.lean](PlanarHgas.lean) imports every proof module.
-[Checks.lean](Checks.lean) lists 4108 public theorems and reports the axioms
+[Checks.lean](Checks.lean) lists 4,108 public theorems and reports the axioms
 of each proof. The union is `propext`, `Classical.choice` and `Quot.sound`.
 [Audit.lean](Audit.lean) also checks the logical dependencies of private
 and generated declarations and rejects any additional assumption.
@@ -57,15 +77,15 @@ only Python's standard library. The two Lean audits run independently of it.
 In the namespace `PlanarHgas`, [dense](PlanarHgas/Dense.lean) takes
 coefficients `a : Fin (d+1) → ℝ` in the order $x^{d-i}y^i$. The two
 coefficient lists can contain zeros, including two identically zero
-components. The only additional hypothesis for the three tests is $d>0$.
+components. The only additional hypothesis for the three tests is $d \gt 0$.
 
 For $f=(P,Q)$ put $H=xP+yQ$, $K=xQ-yP$ and restrict them to the unit
 circle to obtain $R$ and $\Omega$. Write $Z$ for the zeros of $\Omega$.
-When $Z$ is empty, set $I=\int_0^{2\pi}R/|\Omega|\,d\theta$.
+When $Z$ is empty, set $I=\int_0^{2\pi}\frac{R(\theta)}{\lvert\Omega(\theta)\rvert} \mathrm{d}\theta$.
 
 | Question | With invariant rays | Without invariant rays | Lean proof |
 | --- | --- | --- | --- |
-| GAS | $R<0$ on $Z$ | $I<0$ | [`dense_gas_iff`](PlanarHgas/Criterion.lean) |
+| GAS | $R \lt 0$ on $Z$ | $I \lt 0$ | [`dense_gas_iff`](PlanarHgas/Criterion.lean) |
 | Lyapunov stable | Some $C\ge 0$ satisfies $H\le C\lvert K\rvert$ everywhere on the unit circle | $I\le 0$ | [`dense_lyapunov_iff`](PlanarHgas/Lyapunov.lean) |
 | Centre | Impossible | $I=0$ | [`dense_centre_iff`](PlanarHgas/Centre.lean) |
 
@@ -81,7 +101,7 @@ equilibrium with a punctured neighbourhood of nonstationary periodic orbits.
 [CentreWinding](PlanarHgas/CentreWinding.lean) proves that every nonzero
 initial point of such a homogeneous centre returns after one turn.
 The angular lift is continuous and injective on that sweep and changes
-by exactly $2π$ or $-2π$. Thus the orbits surround the origin.
+by exactly $2\pi$ or $-2\pi$. Thus the orbits surround the origin.
 
 ### How the proof works
 
@@ -95,8 +115,8 @@ of $\Omega$ and for $\Omega$ identically zero.
 
 The necessity of the Lyapunov bound uses [analyticity](PlanarHgas/AnalyticRatio.lean).
 If $\Omega$ vanishes to higher order than $R$ at $a$, then locally
-$|\Omega|\le C|\theta-a|\,|R|$. Where $R>0$, a bound on radial growth
-bounds the change in $\log |\theta-a|$. A solution that starts sufficiently
+$\lvert\Omega\rvert\le C\lvert\theta-a\rvert\lvert R\rvert$. Where $R \gt 0$, a bound on radial growth
+bounds the change in $\log\lvert\theta-a\rvert$. A solution that starts sufficiently
 close to the ray would stay in a compact region of angles with positive
 radial rate, forcing it to [escape](PlanarHgas/Escape.lean).
 [RayNecessity.lean](PlanarHgas/RayNecessity.lean) concludes that stability
@@ -111,7 +131,7 @@ Conversely, a centre excludes invariant rays and a nonzero average rate.
 
 For a rotating field, let $I$ denote the change in log radius over a turn
 in the forward direction. For an integer polynomial pair $A,D$, write
-$J=\int_{\mathbb R} A(t)/D(t)\,dt$. A valid pair has no real root of
+$J=\int_{\mathbb R}\frac{A(t)}{D(t)}\mathrm{d}t$. A valid pair has no real root of
 $D$ and has either $A=0$ or a degree gap of at least two. A valid algebraic
 sum has rational weights and offset, and each [root label](PlanarHgas/Labels.lean)
 gives an integer polynomial and a rational open interval with a unique
@@ -121,7 +141,7 @@ real root and no root at either endpoint.
 | --- | --- |
 | Rotating rational field | [An integer pair](PlanarHgas/TurnValues.lean) with $J=-I/2$. |
 | Integer pair | [A rotating integer field](PlanarHgas/IntegerField.lean) of degree $\deg D+1$ with $I=-2J$. |
-| Algebraic sum $E$ with defining degrees $d_j$ | [A valid pair](PlanarHgas/AlgSum.lean) with $J=-\pi E$ and $\deg D\le 2+\sum_j(2d_j+4)$. The corresponding [field](PlanarHgas/IntegerField.lean) is GAS iff $E<0$, Lyapunov stable iff $E\le 0$, and a centre iff $E=0$. |
+| Algebraic sum $E$ with defining degrees $d_j$ | [A valid pair](PlanarHgas/AlgSum.lean) with $J=-\pi E$ and $\deg D\le 2+\sum_j(2d_j+4)$. The corresponding [field](PlanarHgas/IntegerField.lean) is GAS iff $E \lt 0$, Lyapunov stable iff $E\le 0$, and a centre iff $E=0$. |
 | Integer pair of denominator degree $n$ | [A sum](PlanarHgas/BoundedLabels.lean) with $J=-2\pi E$, at most $\lfloor n/2\rfloor$ unit-weight summands and one common square-free defining polynomial of degree at most $n^2$. |
 
 Consequently [`turn_values`](PlanarHgas/TurnValues.lean) identifies the
@@ -139,8 +159,8 @@ taking the limit, since a single simple-pole term need not be absolutely
 integrable. [Hermite reduction](PlanarHgas/HermiteInput.lean) preserves
 the integral and does not increase the denominator degree.
 [The local expansion](PlanarHgas/HermiteResidue.lean) also identifies the
-preserved residues. The [degree of $J/(2\pi)$](PlanarHgas/IntegralDegree.lean)
-is at most $\binom{n}{\lfloor n/2\rfloor}$.
+preserved residues. The [degree bound](PlanarHgas/IntegralDegree.lean)
+for $J/(2\pi)$ is $\binom{n}{\lfloor n/2\rfloor}$.
 
 For the square-free representative, the following statements use the
 paper's $n,\tau,\tau_1$ for the reduced degree and coefficient bounds.
@@ -221,7 +241,7 @@ excludes all other complex roots. [DenseAlgSum](PlanarHgas/DenseAlgSum.lean)
 implements the forward Möbius construction.
 
 The reverse computation uses [power sums](PlanarHgas/DenseResidues.lean)
-and Newton identities to construct the degree-$n^2$ polynomial.
+and Newton identities to construct the polynomial of degree $n^2$.
 [ResidueHeight](PlanarHgas/ResidueHeight.lean) bounds the coefficient sizes.
 [Box subdivision](PlanarHgas/PoleBoxes.lean) with a
 [Taylor test](PlanarHgas/TaylorTest.lean) approximates the poles.
@@ -364,7 +384,7 @@ For a rational linear combination $E$ of algebraic numbers $x_i$, take
 a finite common extension $K$ of $\mathbb Q$. The [trace
 criterion](PlanarHgas/TraceTest.lean) tests
 $\operatorname{Tr}_{K/\mathbb Q}(E x_i^k)=0$ for each $i$ and
-$0\le k<\deg(x_i)$. Under the embeddings of $K$ into the complex
+$0\le k \lt \deg(x_i)$. Under the embeddings of $K$ into the complex
 numbers, interpolation expresses the conjugates of the images of each
 $x_i$ as values of a polynomial in those images. The trace equalities
 therefore force the sum of the squared absolute values of the images
@@ -440,7 +460,7 @@ scans and calls to the source checker. The proof accounts for shared
 gates and empty and repeated inputs. The four
 `Circuits.FO.Relative` completeness results include
 [fixed-weight GAS](PlanarHgas/CircuitQuasi.lean) for coprime odd
-weights and even $n$ with $p+q+δ=pqn$. These theorems use the specified
+weights and even $n$ with $p+q+\delta=pqn$. These theorems use the specified
 direct-connection conventions. [FOAddresses](PlanarHgas/FOAddresses.lean)
 bounds the cost of rejecting oversized and invalid address tracks. The
 length track is canonical. [FOEvaluation](PlanarHgas/FOEvaluation.lean)
@@ -449,13 +469,14 @@ proves polynomial-time evaluation of the uniform schemas on words.
 ### Source of the cubic proof
 
 The [cubic obstruction](PlanarHgas/CubicObstruction.lean) adapts Jun Liu’s
-Apache-2.0 Lean proof from `j49liu/homogeneous-lyapunov-counterexample-lean`,
+Apache-2.0 Lean proof from
+[j49liu/homogeneous-lyapunov-counterexample-lean](https://github.com/j49liu/homogeneous-lyapunov-counterexample-lean/tree/0e39542d3ec6a49b287df47ebeb85d129cf8b55c),
 revision `0e39542d3ec6a49b287df47ebeb85d129cf8b55c`. The support modules
 carry the source notices. [CubicObstructionBasic](PlanarHgas/CubicObstructionBasic.lean)
 includes the licence. The bridge in this project proves that the cubic
 field in Section 4 satisfies the theorem’s hypotheses.
 
-## Map to the 23 December 2026 Hexagon draft
+## Theorem map
 
 The table distinguishes correctness of mathematical constructions from
 the cost of computing them. The names are relative to `PlanarHgas`.
@@ -482,7 +503,7 @@ the cost of computing them. The names are relative to `PlanarHgas`.
 | Proposition 6.5 and Theorems 6.7–6.8 | [Intermediate estimates and sign margins](PlanarHgas/SharpConvergence.lean), [minimum coefficient widths](PlanarHgas/ExactBits.lean) and a generator with these exact parameters. The standard emitter may use one extra bit. |
 | Corollary 6.9 | [DClassification](PlanarHgas/DClassification.lean) proves the three-level inclusion chain, including polynomial space. [PPMachine](PlanarHgas/PPMachine.lean) gives a separate finite-level proof. |
 | Proposition 6.10 | [`gasSentence_spec`, `gasSentence_size`](PlanarHgas/BitRealCertificate.lean) use real gate equations for both signs in place of the direct factor certificate. |
-| Propositions 7.1 and 7.2 | [`ssr_direct_degree`, `ssr_direct`](PlanarHgas/SsrDirect.lean) prove exact degree $2m+1$, positive angular velocity, $I=2\pi E$ and GAS iff $E<0$. [`ssr_polynomials`, `ssr_gas`](PlanarHgas/SsrPolynomial.lean) and [`ssr_integral_sign`](PlanarHgas/RationalIntegral.lean) prove the alternative route via the integral $-\pi E$. Both allow positive real radicands, repetitions and empty sums. |
+| Propositions 7.1 and 7.2 | [`ssr_direct_degree`, `ssr_direct`](PlanarHgas/SsrDirect.lean) prove exact degree $2m+1$, positive angular velocity, $I=2\pi E$ and GAS iff $E \lt 0$. [`ssr_polynomials`, `ssr_gas`](PlanarHgas/SsrPolynomial.lean) and [`ssr_integral_sign`](PlanarHgas/RationalIntegral.lean) prove the alternative route via the integral $-\pi E$. Both allow positive real radicands, repetitions and empty sums. |
 | Propositions 7.1 and 7.2 | [DirectSsrField](PlanarHgas/DirectSsrField.lean) and [FPDirectSsr](PlanarHgas/FPDirectSsr.lean) verify the direct binary maps, preserving the exact degree in Proposition 7.1. |
 | Section 7 examples | [Thresholds](PlanarHgas/ThresholdExamples.lean), [modular factorizations](PlanarHgas/QuinticFactors.lean), [disk isolation](PlanarHgas/QuinticDisk.lean), [coefficient scales](PlanarHgas/QuinticScales.lean) and [41-bit maximum](PlanarHgas/QuinticChart.lean). [`Quintic.exact_turn`, `Quintic.exact_gas`](PlanarHgas/QuinticField.lean) prove the turn and stability of the [degree-17 field](PlanarHgas/QuinticData.lean). [`Quintic.galEquivSymm`, `Quintic.not_by_radicals`](PlanarHgas/QuinticGal.lean) identify the Galois group with $S_5$ and exclude expression by radicals. |
 | Theorem 7.6 | [Isolating disks](PlanarHgas/IsolatingDisk.lean), [the Möbius integral](PlanarHgas/MobiusIntegral.lean) and [`root_polynomials`](PlanarHgas/RootRealization.lean) give the forward map. For the reverse map, [`differences_rational`](PlanarHgas/ResiduePolynomial.lean) proves rationality of the monic double product. [`label_of_approx`](PlanarHgas/PolePrecisionInput.lean) checks the interval obtained from a sufficiently accurate pole approximation. |
@@ -498,7 +519,7 @@ the cost of computing them. The names are relative to `PlanarHgas`.
 | Theorem 9.3 and Corollary 9.5 | [`hls_classification`, `centre_classification`](PlanarHgas/CircuitClassification.lean) prove completeness for nonuniform circuits and the AC⁰ exclusions. |
 | Lemma 9.1 and Corollary 9.2 | [`algZero_spec`, `decideCentre_spec`](PlanarHgas/BitZero.lean) give unconditional equality and centre tests. |
 | Lemma 9.1 | [`AlgSum.zero_iff_relation_system`](PlanarHgas/RootRelations.lean) proves correctness given a labelling and a spanning family of rational relations. Repeated labels and roots equal to 1 contribute to the same coordinate. |
-| Theorem 7.6, Corollary 9.2, Theorem 9.3 | [`dense_rotating_tests`, `intsign_tests`](PlanarHgas/Arithmetic.lean) cover both directions between rotating fields and rational integrals over the reals. For the oriented integral $J=-I/2$, GAS means $J>0$, Lyapunov stability means $J\ge 0$, and a centre means $J=0$. |
+| Theorem 7.6, Corollary 9.2, Theorem 9.3 | [`dense_rotating_tests`, `intsign_tests`](PlanarHgas/Arithmetic.lean) cover both directions between rotating fields and rational integrals over the reals. For the oriented integral $J=-I/2$, GAS means $J \gt 0$, Lyapunov stability means $J\ge 0$, and a centre means $J=0$. |
 | Theorem 9.3, Remark 9.4 | [`Counting.shifted_blocks`](PlanarHgas/Widths.lean), [square bits](PlanarHgas/Squares.lean), [`majority_stability`, `majority_lyapunov`, `equilibriumLine_of_even_stable`](PlanarHgas/FixedDegree.lean) prove the reduction in every positive degree and the even-degree obstruction to isolation. |
 | Corollary 9.5 | [`centre_family_iff`, `majority_centre`](PlanarHgas/CentreFamily.lean) prove the determinant test and the odd-degree construction. [`dense_even_not_centre`](PlanarHgas/Arithmetic.lean) excludes even degree. |
 | Section 10 | [`Stack.Graph.reduces_nonzero_turn`](PlanarHgas/RotationPromise.lean) proves that any test correct on rotating fields with nonzero turn integral suffices for all four variable-degree problems. The reduction satisfies the promise on every word. |
