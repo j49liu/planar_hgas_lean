@@ -156,7 +156,7 @@ below give the corresponding algorithms on encoded inputs.
 
 [Partial fractions](PlanarHgas/PartialFractions.lean) handle arbitrary
 multiplicities. [`residue_formula`](PlanarHgas/Residue.lean) proves
-$J=2\pi i S=-2\pi\operatorname{Im} S$, where $S$ is the sum of the
+$J=2\pi i S=-2\pi\mathrm{Im}(S)$, where $S$ is the sum of the
 upper-half-plane residues. We integrate on symmetric intervals before
 taking the limit, since a single simple-pole term need not be absolutely
 integrable. [Hermite reduction](PlanarHgas/HermiteInput.lean) preserves
@@ -386,7 +386,7 @@ as explicit hypotheses. Neither hypothesis enters the counting proof.
 For a rational linear combination $E$ of algebraic numbers $x_i$, take
 a finite common extension $K$ of $\mathbb Q$. The [trace
 criterion](PlanarHgas/TraceTest.lean) tests
-$\operatorname{Tr}_{K/\mathbb Q}(E x_i^k)=0$ for each $i$ and
+$\mathrm{Tr}_{K/\mathbb Q}(E x_i^k)=0$ for each $i$ and
 $0\le k \lt \deg(x_i)$. Under the embeddings of $K$ into the complex
 numbers, interpolation expresses the conjugates of the images of each
 $x_i$ as values of a polynomial in those images. The trace equalities
