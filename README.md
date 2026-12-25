@@ -2,9 +2,10 @@
 
 This repository contains the Lean 4 formalization for Jun Liu’s paper
 *The complexity of deciding stability of planar homogeneous polynomial vector fields*
-(December 2026), submitted as [hexagon:2612.07046](https://hexagonmath.org/abs/2612.07046).
-The record becomes public after approval. The paper cites
+(December 2026). The paper cites
 [proof revision 93d683e](https://github.com/j49liu/planar_hgas_lean/tree/93d683e220a660d0a7107273c6101e703d1bad33).
+
+[**Paper (PDF, 44 pages)**](https://raw.githubusercontent.com/j49liu/planar_hgas_lean/main/paper/planar-homogeneous-stability-2612.07046v1.pdf) · [hexagon:2612.07046v1](https://hexagonmath.org/2612.07046v1) · [Paper license (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/)
 
 [Main results](PlanarHgas/MainResults.lean) · [Theorem map](#theorem-map) · [Build instructions](#reproduce-the-checks) · [Scope of verification](#scope-of-verification)
 
